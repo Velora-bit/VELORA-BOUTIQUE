@@ -349,7 +349,7 @@ tbody td:first-child{font-weight:500;color:var(--rose)}tbody tr:nth-child(even){
       var first=products.find(function(p){return p.category===category;});
       var card=document.createElement('button');card.type='button';card.className='cat';
       card.setAttribute('aria-label','View '+category+' collection');
-      if(first&&first.image_url){var cover=document.createElement('img');cover.src=first.image_url;cover.alt='';cover.loading='lazy';card.appendChild(cover);}
+      if(first&&first.image_url){var cover=document.createElement('img');cover.src=first.image_url;cover.alt='';cover.loading='lazy';cover.decoding='async';card.appendChild(cover);}
       var heading=document.createElement('b');heading.textContent=category;
       var sub=document.createElement('span');sub.textContent='Explore collection · Tap to discover';
       card.appendChild(heading);card.appendChild(sub);
@@ -360,7 +360,7 @@ tbody td:first-child{font-weight:500;color:var(--rose)}tbody tr:nth-child(even){
       var pair=document.createElement('div');pair.className='pair';
       imageList(p).forEach(function(src,i){
         var figure=document.createElement('figure'),ph=document.createElement('div');ph.className='ph';
-        var img=document.createElement('img');img.src=src;img.alt=p.name+(imageList(p).length>1?(i===0?' front view':' back view'):'');img.loading='lazy';
+        var img=document.createElement('img');img.src=src;img.alt=p.name+(imageList(p).length>1?(i===0?' front view':' back view'):'');img.loading='lazy';img.decoding='async';
         ph.appendChild(img);figure.appendChild(ph);
         var cap=document.createElement('figcaption');cap.textContent=imageList(p).length>1?(i===0?'Front view · Tap to enlarge':'Back view · Tap to enlarge'):'Tap to enlarge';
         figure.appendChild(cap);pair.appendChild(figure);
