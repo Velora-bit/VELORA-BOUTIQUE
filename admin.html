@@ -66,6 +66,19 @@ var loginPanel=$('loginPanel'),appPanel=$('appPanel'),categories=[];
 function message(el,text,type){el.textContent=text;el.className='message'+(type?' '+type:'');el.classList.remove('hidden');}
 function clearMessage(el){el.textContent='';el.className='message hidden';}
 function safeFileName(name){return name.toLowerCase().replace(/[^a-z0-9.-]+/g,'-').replace(/^-+|-+$/g,'');}
+async function compressProductImage(file){
+  var bitmap=await createImageBitmap(file);
+  var maxSide=1400,ratio=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+  var canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(bitmap.width*ratio));
+  canvas.height=Math.max(1,Math.round(bitmap.height*ratio));
+  var ctx=canvas.getContext('2d');
+  ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  bitmap.close();
+  var blob=await new Promise(function(resolve){canvas.toBlob(resolve,'image/webp',0.80);});
+  if(!blob)throw new Error('Could not optimize this photo. Please try another image.');
+  return {blob:blob,type:'image/webp',name:safeFileName(file.name.replace(/\\.[^.]+$/,''))+'.webp'};
+}
 function escapeHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 async function showApp(){loginPanel.classList.add('hidden');appPanel.classList.remove('hidden');await loadCategories();await loadProducts();}
 async function loadCategories(){
@@ -100,8 +113,11 @@ e.preventDefault();clearMessage($('appMsg'));var id=$('productId').value,file=$(
 if(!id&&!file){message($('appMsg'),'Please choose a product photo.','error');return;}
 $('saveProductBtn').disabled=true;$('saveProductBtn').textContent='Saving...';
 try{
-if(file){if(!file.type.match(/^image\//))throw new Error('Please choose an image file.');if(file.size>8*1024*1024)throw new Error('Please use an image smaller than 8 MB.');
-var path=Date.now()+'-'+safeFileName(file.name);var upload=await client.storage.from('product-images').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});if(upload.error)throw upload.error;
+if(file){if(!file.type.match(/^image\//))throw new Error('Please choose an image file.');
+$('imageNote').textContent='Optimizing photo for faster website loading...';
+var optimized=await compressProductImage(file);
+var path=Date.now()+'-'+optimized.name;
+var upload=await client.storage.from('product-images').upload(path,optimized.blob,{cacheControl:'31536000',upsert:false,contentType:optimized.type});if(upload.error)throw upload.error;
 imageUrl=client.storage.from('product-images').getPublicUrl(path).data.publicUrl;
 }
 var payload={name:$('productName').value.trim(),description:$('productDescription').value.trim(),price:$('productPrice').value===''?null:Number($('productPrice').value),category_id:Number($('productCategory').value)};
