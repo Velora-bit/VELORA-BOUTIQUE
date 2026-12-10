@@ -100,7 +100,7 @@ e.preventDefault();clearMessage($('appMsg'));var id=$('productId').value,file=$(
 if(!id&&!file){message($('appMsg'),'Please choose a product photo.','error');return;}
 $('saveProductBtn').disabled=true;$('saveProductBtn').textContent='Saving...';
 try{
-if(file){if(!file.type.match(/^image\\//))throw new Error('Please choose an image file.');if(file.size>8*1024*1024)throw new Error('Please use an image smaller than 8 MB.');
+if(file){if(!file.type.match(/^image\//))throw new Error('Please choose an image file.');if(file.size>8*1024*1024)throw new Error('Please use an image smaller than 8 MB.');
 var path=Date.now()+'-'+safeFileName(file.name);var upload=await client.storage.from('product-images').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});if(upload.error)throw upload.error;
 imageUrl=client.storage.from('product-images').getPublicUrl(path).data.publicUrl;
 }
