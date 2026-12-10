@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#5a1237">
+<title>Velora Boutique | Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--wine:#5a1237;--rose:#b8446f;--gold:#c0933f;--ink:#33122a;--muted:#7a5a6e;--bg:#fdf7f3;--line:#ecd3d8;--paper:#fffdfa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Jost,Arial,sans-serif;line-height:1.55}
+header{background:var(--wine);color:#fff;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font:600 27px 'Cormorant Garamond',serif;letter-spacing:.2em}.sub{font-size:12px;color:#f1dce4;letter-spacing:.12em}
+main{width:min(980px,calc(100% - 30px));margin:28px auto 60px}
+h1,h2,h3{font-family:'Cormorant Garamond',serif;color:var(--wine);margin:0 0 8px}h1{font-size:38px}h2{font-size:29px}p{color:var(--muted)}
+.panel{background:var(--paper);border:1px solid var(--line);padding:22px;border-radius:12px;margin:18px 0;box-shadow:0 8px 25px #5a12370b}
+label{display:block;font-size:13px;font-weight:500;margin:12px 0 5px}
+input,textarea,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);font:inherit}
+textarea{min-height:85px;resize:vertical}
+button,.button{border:0;border-radius:7px;background:var(--wine);color:white;padding:11px 17px;font:500 14px Jost,Arial;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.button:hover{background:var(--rose)}button.secondary{background:#f4e6eb;color:var(--wine);border:1px solid var(--line)}
+button.danger{background:#8e263f}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.product{border:1px solid var(--line);border-radius:9px;padding:12px;background:#fff}
+.product img{width:100%;height:210px;object-fit:cover;border-radius:6px;background:#f8e0e5}
+.product h3{font-size:23px;margin:8px 0 0}.product p{font-size:13px;margin:3px 0 9px}
+.actions{display:flex;gap:8px}.actions button{flex:1;padding:8px}
+.small{font-size:12px;color:var(--muted)}.message{padding:10px 13px;border-radius:7px;margin:12px 0;background:#f4e6eb;color:var(--wine)}
+.message.error{background:#fce7e7;color:#8b1e2d}.message.ok{background:#e6f4ec;color:#1b6843}
+.hidden{display:none!important}.top-actions{display:flex;gap:10px;align-items:center}
+@media(max-width:600px){header{align-items:flex-start;flex-direction:column}.panel{padding:16px}.row{display:block}.row>*{margin-bottom:8px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">VELORA</div><div class="sub">BOUTIQUE ADMIN PANEL</div></div><a class="button" href="./index.html" style="background:#f6e7c8;color:#4a1233">View website ↗</a></header>
+<main>
+<section id="loginPanel" class="panel">
+<h1>Welcome back</h1><p>Sign in with the admin email and password you created in Supabase.</p>
+<form id="loginForm"><label for="email">Admin email</label><input id="email" type="email" autocomplete="username" required>
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+<div class="row" style="margin-top:16px"><button type="submit">Sign in</button></div></form><div id="loginMsg" class="message hidden" role="status"></div>
+<p class="small">This page has no public sign-up. Only your existing admin account can sign in.</p>
+</section>
+<section id="appPanel" class="hidden">
+<div class="row"><div><h1>Product manager</h1><p>Add a product once here. It will appear on your live boutique website automatically.</p></div><div class="top-actions"><button id="logoutBtn" class="secondary" type="button">Sign out</button></div></div>
+<div id="appMsg" class="message hidden" role="status"></div>
+<div class="panel"><h2>Create a category</h2><form id="categoryForm" class="row"><div><label for="categoryName">Category name</label><input id="categoryName" placeholder="e.g. Kurti, Maxi Dress, Saree" required></div><div style="flex:0 0 150px;align-self:end"><button type="submit">Add category</button></div></form><div id="categoryList" class="small"></div></div>
+<div class="panel"><h2 id="formTitle">Add a product</h2><form id="productForm">
+<input id="productId" type="hidden">
+<div class="row"><div><label for="productName">Product name *</label><input id="productName" required placeholder="e.g. Floral Maxi Dress"></div><div><label for="productCategory">Category *</label><select id="productCategory" required><option value="">Create a category first</option></select></div></div>
+<div class="row"><div><label for="productPrice">Price (₹) — optional</label><input id="productPrice" type="number" min="0" step="0.01" placeholder="e.g. 1499"></div><div><label for="productImage">Product photo *</label><input id="productImage" type="file" accept="image/*"></div></div>
+<label for="productDescription">Description</label><textarea id="productDescription" placeholder="Fabric, colour, sizes, details..."></textarea>
+<p id="imageNote" class="small">Choose a clear product photo. JPG, PNG or WebP recommended.</p>
+<div class="row"><button type="submit" id="saveProductBtn">Publish product</button><button type="button" id="cancelEditBtn" class="secondary hidden">Cancel edit</button></div>
+</form></div>
+<div class="panel"><div class="row"><div><h2>Your products</h2><p class="small">Edit or remove products from your live collection.</p></div><div style="flex:0 0 130px"><button type="button" id="refreshBtn" class="secondary">Refresh list</button></div></div><div id="productList" class="grid"></div></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+'use strict';
+var client=window.supabase.createClient('https://jdsjraeqyodecefdfcnp.supabase.co','sb_publishable_tYfvsLqYXraellgGfsWeuA_23rzhXuM');
+var $=function(id){return document.getElementById(id);};
+var loginPanel=$('loginPanel'),appPanel=$('appPanel'),categories=[];
+function message(el,text,type){el.textContent=text;el.className='message'+(type?' '+type:'');el.classList.remove('hidden');}
+function clearMessage(el){el.textContent='';el.className='message hidden';}
+function safeFileName(name){return name.toLowerCase().replace(/[^a-z0-9.-]+/g,'-').replace(/^-+|-+$/g,'');}
+function escapeHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+async function showApp(){loginPanel.classList.add('hidden');appPanel.classList.remove('hidden');await loadCategories();await loadProducts();}
+async function loadCategories(){
+var r=await client.from('categories').select('id,name').order('name');if(r.error)throw r.error;categories=r.data||[];
+$('productCategory').innerHTML='<option value="">Choose a category</option>'+categories.map(function(c){return '<option value="'+c.id+'">'+escapeHtml(c.name)+'</option>';}).join('');
+$('categoryList').textContent=categories.length?('Categories: '+categories.map(function(c){return c.name;}).join(' · ')):'No categories yet.';
+}
+async function loadProducts(){
+var r=await client.from('products').select('id,name,description,price,image_url,category_id,categories(name)').order('created_at',{ascending:false});if(r.error)throw r.error;
+var list=$('productList');list.innerHTML='';
+if(!r.data||!r.data.length){list.innerHTML='<p class="small">No products added yet. Add your first product above.</p>';return;}
+r.data.forEach(function(p){
+var card=document.createElement('article');card.className='product';
+var img=document.createElement('img');img.src=p.image_url||'';img.alt=p.name;card.appendChild(img);
+var h=document.createElement('h3');h.textContent=p.name;card.appendChild(h);
+var meta=document.createElement('p');meta.textContent=(p.categories&&p.categories.name||'Uncategorised')+(p.price!==null?' · ₹'+Number(p.price).toLocaleString('en-IN'):'');card.appendChild(meta);
+var desc=document.createElement('p');desc.textContent=p.description||'';card.appendChild(desc);
+var actions=document.createElement('div');actions.className='actions';
+var edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='Edit';edit.addEventListener('click',function(){editProduct(p);});
+var del=document.createElement('button');del.type='button';del.className='danger';del.textContent='Delete';del.addEventListener('click',function(){deleteProduct(p);});
+actions.appendChild(edit);actions.appendChild(del);card.appendChild(actions);list.appendChild(card);
+});
+}
+function resetForm(){ $('productForm').reset();$('productId').value='';$('formTitle').textContent='Add a product';$('saveProductBtn').textContent='Publish product';$('cancelEditBtn').classList.add('hidden');$('productImage').required=true;$('imageNote').textContent='Choose a clear product photo. JPG, PNG or WebP recommended.'; }
+function editProduct(p){$('productId').value=p.id;$('productName').value=p.name;$('productDescription').value=p.description||'';$('productPrice').value=p.price==null?'':p.price;$('productCategory').value=p.category_id||'';$('productImage').value='';$('productImage').required=false;$('imageNote').textContent='Leave photo empty to keep the current image.';$('formTitle').textContent='Edit product';$('saveProductBtn').textContent='Save changes';$('cancelEditBtn').classList.remove('hidden');window.scrollTo({top:$('productForm').getBoundingClientRect().top+window.scrollY-20,behavior:'smooth'});}
+async function deleteProduct(p){if(!window.confirm('Delete "'+p.name+'"? This removes it from the website.'))return;var r=await client.from('products').delete().eq('id',p.id);if(r.error){message($('appMsg'),r.error.message,'error');return;}message($('appMsg'),'Product deleted.','ok');await loadProducts();}
+$('loginForm').addEventListener('submit',async function(e){e.preventDefault();clearMessage($('loginMsg'));var r=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(r.error){message($('loginMsg'),r.error.message,'error');return;}try{await showApp();}catch(err){message($('loginMsg'),'Signed in, but could not load the admin data: '+err.message,'error');}});
+$('logoutBtn').addEventListener('click',async function(){await client.auth.signOut();appPanel.classList.add('hidden');loginPanel.classList.remove('hidden');$('password').value='';});
+$('categoryForm').addEventListener('submit',async function(e){e.preventDefault();clearMessage($('appMsg'));var name=$('categoryName').value.trim();var r=await client.from('categories').insert({name:name});if(r.error){message($('appMsg'),r.error.message,'error');return;} $('categoryName').value='';await loadCategories();message($('appMsg'),'Category added.','ok');});
+$('productForm').addEventListener('submit',async function(e){
+e.preventDefault();clearMessage($('appMsg'));var id=$('productId').value,file=$('productImage').files[0],imageUrl=null;
+if(!id&&!file){message($('appMsg'),'Please choose a product photo.','error');return;}
+$('saveProductBtn').disabled=true;$('saveProductBtn').textContent='Saving...';
+try{
+if(file){if(!file.type.match(/^image\\//))throw new Error('Please choose an image file.');if(file.size>8*1024*1024)throw new Error('Please use an image smaller than 8 MB.');
+var path=Date.now()+'-'+safeFileName(file.name);var upload=await client.storage.from('product-images').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});if(upload.error)throw upload.error;
+imageUrl=client.storage.from('product-images').getPublicUrl(path).data.publicUrl;
+}
+var payload={name:$('productName').value.trim(),description:$('productDescription').value.trim(),price:$('productPrice').value===''?null:Number($('productPrice').value),category_id:Number($('productCategory').value)};
+if(imageUrl)payload.image_url=imageUrl;
+var result=id?await client.from('products').update(payload).eq('id',id):await client.from('products').insert(payload);
+if(result.error)throw result.error;
+resetForm();await loadProducts();message($('appMsg'),id?'Product updated successfully.':'Product published successfully.','ok');
+}catch(err){message($('appMsg'),err.message||'Something went wrong.','error');}
+finally{$('saveProductBtn').disabled=false;$('saveProductBtn').textContent=$('productId').value?'Save changes':'Publish product';}
+});
+$('cancelEditBtn').addEventListener('click',resetForm);
+$('refreshBtn').addEventListener('click',async function(){try{await loadCategories();await loadProducts();message($('appMsg'),'Product list refreshed.','ok');}catch(e){message($('appMsg'),e.message,'error');}});
+client.auth.getSession().then(async function(r){if(r.data.session){try{await showApp();}catch(e){message($('loginMsg'),e.message,'error');}}});
+})();
+</script>
+</body></html>
