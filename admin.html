@@ -48,9 +48,9 @@ button.danger{background:#8e263f}.row{display:flex;gap:12px;align-items:center;f
 <div class="panel"><h2 id="formTitle">Add a product</h2><form id="productForm">
 <input id="productId" type="hidden">
 <div class="row"><div><label for="productName">Product name *</label><input id="productName" required placeholder="e.g. Floral Maxi Dress"></div><div><label for="productCategory">Category *</label><select id="productCategory" required><option value="">Create a category first</option></select></div></div>
-<div class="row"><div><label for="productPrice">Price (₹) — optional</label><input id="productPrice" type="number" min="0" step="0.01" placeholder="e.g. 1499"></div><div><label for="productImage">Product photo *</label><input id="productImage" type="file" accept="image/*"></div></div>
+<div class="row"><div><label for="productPrice">Price (₹) — optional</label><input id="productPrice" type="number" min="0" step="0.01" placeholder="e.g. 1499"></div><div><label for="productImage">Front pose photo *</label><input id="productImage" type="file" accept="image/*"></div><div><label for="productImageBack">Back pose photo *</label><input id="productImageBack" type="file" accept="image/*"></div></div>
 <label for="productDescription">Description</label><textarea id="productDescription" placeholder="Fabric, colour, sizes, details..."></textarea>
-<p id="imageNote" class="small">Choose a clear product photo. JPG, PNG or WebP recommended.</p>
+<p id="imageNote" class="small">Add the front and back photos. JPG, PNG or WebP recommended. Both are automatically optimized.</p>
 <div class="row"><button type="submit" id="saveProductBtn">Publish product</button><button type="button" id="cancelEditBtn" class="secondary hidden">Cancel edit</button></div>
 </form></div>
 <div class="panel"><div class="row"><div><h2>Your products</h2><p class="small">Edit or remove products from your live collection.</p></div><div style="flex:0 0 130px"><button type="button" id="refreshBtn" class="secondary">Refresh list</button></div></div><div id="productList" class="grid"></div></div>
@@ -87,12 +87,12 @@ $('productCategory').innerHTML='<option value="">Choose a category</option>'+cat
 $('categoryList').textContent=categories.length?('Categories: '+categories.map(function(c){return c.name;}).join(' · ')):'No categories yet.';
 }
 async function loadProducts(){
-var r=await client.from('products').select('id,name,description,price,image_url,category_id,categories(name)').order('created_at',{ascending:false});if(r.error)throw r.error;
+var r=await client.from('products').select('id,name,description,price,image_url,image_urls,category_id,categories(name)').order('created_at',{ascending:false});if(r.error)throw r.error;
 var list=$('productList');list.innerHTML='';
 if(!r.data||!r.data.length){list.innerHTML='<p class="small">No products added yet. Add your first product above.</p>';return;}
 r.data.forEach(function(p){
 var card=document.createElement('article');card.className='product';
-var img=document.createElement('img');img.src=p.image_url||'';img.alt=p.name;card.appendChild(img);
+var photos=(p.image_urls&&p.image_urls.length?p.image_urls:[p.image_url]).filter(Boolean);photos.forEach(function(url,i){var img=document.createElement('img');img.src=url;img.alt=p.name+(i===0?' front pose':' back pose');card.appendChild(img);});
 var h=document.createElement('h3');h.textContent=p.name;card.appendChild(h);
 var meta=document.createElement('p');meta.textContent=(p.categories&&p.categories.name||'Uncategorised')+(p.price!==null?' · ₹'+Number(p.price).toLocaleString('en-IN'):'');card.appendChild(meta);
 var desc=document.createElement('p');desc.textContent=p.description||'';card.appendChild(desc);
@@ -102,29 +102,36 @@ var del=document.createElement('button');del.type='button';del.className='danger
 actions.appendChild(edit);actions.appendChild(del);card.appendChild(actions);list.appendChild(card);
 });
 }
-function resetForm(){ $('productForm').reset();$('productId').value='';$('formTitle').textContent='Add a product';$('saveProductBtn').textContent='Publish product';$('cancelEditBtn').classList.add('hidden');$('productImage').required=true;$('imageNote').textContent='Choose a clear product photo. JPG, PNG or WebP recommended.'; }
-function editProduct(p){$('productId').value=p.id;$('productName').value=p.name;$('productDescription').value=p.description||'';$('productPrice').value=p.price==null?'':p.price;$('productCategory').value=p.category_id||'';$('productImage').value='';$('productImage').required=false;$('imageNote').textContent='Leave photo empty to keep the current image.';$('formTitle').textContent='Edit product';$('saveProductBtn').textContent='Save changes';$('cancelEditBtn').classList.remove('hidden');window.scrollTo({top:$('productForm').getBoundingClientRect().top+window.scrollY-20,behavior:'smooth'});}
+function resetForm(){ window.currentEditingProduct=null;$('productForm').reset();$('productId').value='';$('formTitle').textContent='Add a product';$('saveProductBtn').textContent='Publish product';$('cancelEditBtn').classList.add('hidden');$('productImage').required=true;$('productImageBack').required=true;$('imageNote').textContent='Add both front and back pose photos.'; }
+function editProduct(p){window.currentEditingProduct=p;$('productId').value=p.id;$('productName').value=p.name;$('productDescription').value=p.description||'';$('productPrice').value=p.price==null?'':p.price;$('productCategory').value=p.category_id||'';$('productImage').value='';$('productImageBack').value='';$('productImage').required=false;$('productImageBack').required=false;$('imageNote').textContent='Choose a new front or back photo only if you want to replace it. Existing photos will be kept.';$('formTitle').textContent='Edit product';$('saveProductBtn').textContent='Save changes';$('cancelEditBtn').classList.remove('hidden');window.scrollTo({top:$('productForm').getBoundingClientRect().top+window.scrollY-20,behavior:'smooth'});}
 async function deleteProduct(p){if(!window.confirm('Delete "'+p.name+'"? This removes it from the website.'))return;var r=await client.from('products').delete().eq('id',p.id);if(r.error){message($('appMsg'),r.error.message,'error');return;}message($('appMsg'),'Product deleted.','ok');await loadProducts();}
 $('loginForm').addEventListener('submit',async function(e){e.preventDefault();clearMessage($('loginMsg'));var r=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(r.error){message($('loginMsg'),r.error.message,'error');return;}try{await showApp();}catch(err){message($('loginMsg'),'Signed in, but could not load the admin data: '+err.message,'error');}});
 $('logoutBtn').addEventListener('click',async function(){await client.auth.signOut();appPanel.classList.add('hidden');loginPanel.classList.remove('hidden');$('password').value='';});
 $('categoryForm').addEventListener('submit',async function(e){e.preventDefault();clearMessage($('appMsg'));var name=$('categoryName').value.trim();var r=await client.from('categories').insert({name:name});if(r.error){message($('appMsg'),r.error.message,'error');return;} $('categoryName').value='';await loadCategories();message($('appMsg'),'Category added.','ok');});
 $('productForm').addEventListener('submit',async function(e){
-e.preventDefault();clearMessage($('appMsg'));var id=$('productId').value,file=$('productImage').files[0],imageUrl=null;
-if(!id&&!file){message($('appMsg'),'Please choose a product photo.','error');return;}
+e.preventDefault();clearMessage($('appMsg'));
+var id=$('productId').value,frontFile=$('productImage').files[0],backFile=$('productImageBack').files[0];
+var existing=window.currentEditingProduct||null;
+if(!id&&(!frontFile||!backFile)){message($('appMsg'),'Please choose both front and back pose photos.','error');return;}
 $('saveProductBtn').disabled=true;$('saveProductBtn').textContent='Saving...';
 try{
-if(file){if(!file.type.match(/^image\//))throw new Error('Please choose an image file.');
-$('imageNote').textContent='Optimizing photo for faster website loading...';
-var optimized=await compressProductImage(file);
-var path=Date.now()+'-'+optimized.name;
-var upload=await client.storage.from('product-images').upload(path,optimized.blob,{cacheControl:'31536000',upsert:false,contentType:optimized.type});if(upload.error)throw upload.error;
-imageUrl=client.storage.from('product-images').getPublicUrl(path).data.publicUrl;
+var urls=existing&&existing.image_urls&&existing.image_urls.length?existing.image_urls.slice():[existing&&existing.image_url||null,null];
+async function uploadPhoto(file,label){
+ if(!file)return null;
+ if(!file.type.match(/^image\\//))throw new Error('Please choose an image file for '+label+'.');
+ $('imageNote').textContent='Optimizing '+label+' photo for faster website loading...';
+ var optimized=await compressProductImage(file),path=Date.now()+'-'+label+'-'+optimized.name;
+ var upload=await client.storage.from('product-images').upload(path,optimized.blob,{cacheControl:'31536000',upsert:false,contentType:optimized.type});
+ if(upload.error)throw upload.error;
+ return client.storage.from('product-images').getPublicUrl(path).data.publicUrl;
 }
-var payload={name:$('productName').value.trim(),description:$('productDescription').value.trim(),price:$('productPrice').value===''?null:Number($('productPrice').value),category_id:Number($('productCategory').value)};
-if(imageUrl)payload.image_url=imageUrl;
+if(frontFile)urls[0]=await uploadPhoto(frontFile,'front');
+if(backFile)urls[1]=await uploadPhoto(backFile,'back');
+if(!urls[0]||!urls[1])throw new Error('Please add both front and back pose photos.');
+var payload={name:$('productName').value.trim(),description:$('productDescription').value.trim(),price:$('productPrice').value===''?null:Number($('productPrice').value),category_id:Number($('productCategory').value),image_url:urls[0],image_urls:urls};
 var result=id?await client.from('products').update(payload).eq('id',id):await client.from('products').insert(payload);
 if(result.error)throw result.error;
-resetForm();await loadProducts();message($('appMsg'),id?'Product updated successfully.':'Product published successfully.','ok');
+window.currentEditingProduct=null;resetForm();await loadProducts();message($('appMsg'),id?'Product updated successfully.':'Product published successfully.','ok');
 }catch(err){message($('appMsg'),err.message||'Something went wrong.','error');}
 finally{$('saveProductBtn').disabled=false;$('saveProductBtn').textContent=$('productId').value?'Save changes':'Publish product';}
 });
