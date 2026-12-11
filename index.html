@@ -37,10 +37,8 @@ nav{display:flex;gap:24px;align-items:center;flex-wrap:wrap;font-size:14px}
 nav a{text-decoration:none;color:var(--muted);transition:color .2s}
 nav a:hover{color:var(--rose)}
 .menu-toggle{display:none;border:1px solid var(--line);background:transparent;color:var(--wine);padding:7px 12px}
-.hero{position:relative;overflow:hidden;text-align:center;padding:clamp(76px,11vw,138px) 0 108px;color:#33122a;background:  linear-gradient(90deg,rgba(255,248,240,0) 38%,rgba(255,248,240,.5) 100%),  url("images/velora-watercolor-hero.jpg") left center/cover no-repeat,  linear-gradient(135deg,#f8dce3 0%,#f1dce9 48%,#f3e5c9 100%)} @media(min-width:861px){.hero-inner{width:min(50%,600px);margin-left:auto;margin-right:6%}.hero h1{font-size:clamp(64px,9vw,128px)}.hero:before{display:none}}padding:clamp(76px,11vw,138px) 0 108px;color:#33122a;background:
- radial-gradient(ellipse at 12% 15%,rgba(255,255,255,.72),transparent 35%),
- radial-gradient(ellipse at 88% 78%,rgba(192,147,63,.18),transparent 32%),
- linear-gradient(135deg,#f8dce3 0%,#f1dce9 48%,#f3e5c9 100%)}
+.hero{position:relative;overflow:hidden;text-align:center;padding:clamp(76px,11vw,138px) 0 108px;color:#33122a;background:linear-gradient(90deg,rgba(255,248,240,0) 38%,rgba(255,248,240,.48) 100%),url("images/velora-watercolor-hero.jpg") left center/cover no-repeat,radial-gradient(ellipse at 12% 15%,rgba(255,255,255,.72),transparent 35%),radial-gradient(ellipse at 88% 78%,rgba(192,147,63,.18),transparent 32%),linear-gradient(135deg,#f8dce3 0%,#f1dce9 48%,#f3e5c9 100%)}
+@media(min-width:861px){.hero-inner{width:min(50%,600px);margin-left:auto;margin-right:6%}.hero h1{font-size:clamp(64px,9vw,128px)}.hero:before{display:none}}
 .hero:before,.hero:after{content:"✦";position:absolute;color:rgba(192,147,63,.38);font-size:44px}
 .hero:before{top:14%;left:9%}.hero:after{right:10%;bottom:17%;font-size:32px}
 .hero-inner{position:relative;z-index:1}
@@ -165,7 +163,7 @@ tbody td:first-child{font-weight:500;color:var(--rose)}tbody tr:nth-child(even){
   .menu-toggle{display:block}
   nav{display:none;position:absolute;top:100%;left:0;right:0;padding:16px 22px 20px;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:0 12px 20px rgba(51,18,42,.08);flex-direction:column;align-items:flex-start;gap:13px}
   nav.open{display:flex}
-   .hero{padding:76px 0 82px;background:linear-gradient(180deg,rgba(255,248,240,.35),rgba(255,248,240,.8)),url("images/velora-watercolor-hero.jpg") 18% center/cover no-repeat,#f8dce3}
+   .hero{padding:76px 0 82px;background:linear-gradient(180deg,rgba(255,248,240,.18),rgba(255,248,240,.55)),url("images/velora-watercolor-hero.jpg") 18% center/cover no-repeat,#f8dce3}
   .hero:before{left:4%;top:8%}.hero:after{right:5%;bottom:10%}
   .grid{gap:18px 12px}
   .item h3{font-size:23px}
