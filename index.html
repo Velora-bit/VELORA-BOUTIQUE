@@ -340,7 +340,7 @@ tbody td:first-child{font-weight:500;color:var(--rose)}tbody tr:nth-child(even){
 
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function wa(name){return 'https://wa.me/918072600263?text='+encodeURIComponent('Hi Velora, I am interested in '+name);}
-  function imageList(p){return [p.image_url].concat(p.extraImages||[]).filter(Boolean);}
+  function imageList(p){return (p.image_urls&&p.image_urls.length?p.image_urls:[p.image_url].concat(p.extraImages||[])).filter(Boolean);}
   function renderProducts(){
     cats.innerHTML='';pgrid.innerHTML='';
     var categoryNames=[];
@@ -380,10 +380,10 @@ tbody td:first-child{font-weight:500;color:var(--rose)}tbody tr:nth-child(even){
   }
   document.getElementById('back').addEventListener('click',function(){view.hidden=true;cats.hidden=false;sec.scrollIntoView({behavior:'smooth',block:'start'});});
   function loadProducts(){
-    db.from('products').select('id,name,description,price,image_url,category_id,categories(name)').order('created_at',{ascending:false})
+    db.from('products').select('id,name,description,price,image_url,image_urls,category_id,categories(name)').order('created_at',{ascending:false})
     .then(function(result){
       if(result.error)throw result.error;
-      var remote=(result.data||[]).map(function(p){return {id:p.id,name:p.name,description:p.description,price:p.price,image_url:p.image_url,category:(p.categories&&p.categories.name)||'Other'};});
+      var remote=(result.data||[]).map(function(p){return {id:p.id,name:p.name,description:p.description,price:p.price,image_url:p.image_url,image_urls:p.image_urls||[],category:(p.categories&&p.categories.name)||'Other'};});
       var used=remote.map(function(p){return p.name.toLowerCase()+'|'+p.category.toLowerCase();});
       products=remote.concat(legacy.filter(function(p){return used.indexOf(p.name.toLowerCase()+'|'+p.category.toLowerCase())<0;}));
       renderProducts();
