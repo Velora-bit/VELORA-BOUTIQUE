@@ -118,7 +118,7 @@ try{
 var urls=existing&&existing.image_urls&&existing.image_urls.length?existing.image_urls.slice():[existing&&existing.image_url||null,null];
 async function uploadPhoto(file,label){
  if(!file)return null;
- if(!file.type.match(/^image\\//))throw new Error('Please choose an image file for '+label+'.');
+ if(!file.type.match(/^image\//))throw new Error('Please choose an image file for '+label+'.');
  $('imageNote').textContent='Optimizing '+label+' photo for faster website loading...';
  var optimized=await compressProductImage(file),path=Date.now()+'-'+label+'-'+optimized.name;
  var upload=await client.storage.from('product-images').upload(path,optimized.blob,{cacheControl:'31536000',upsert:false,contentType:optimized.type});
