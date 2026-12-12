@@ -54,6 +54,21 @@ button.danger{background:#8e263f}.row{display:flex;gap:12px;align-items:center;f
 <div class="row"><button type="submit" id="saveProductBtn">Publish product</button><button type="button" id="cancelEditBtn" class="secondary hidden">Cancel edit</button></div>
 </form></div>
 <div class="panel"><div class="row"><div><h2>Your products</h2><p class="small">Edit or remove products from your live collection.</p></div><div style="flex:0 0 130px"><button type="button" id="refreshBtn" class="secondary">Refresh list</button></div></div><div id="productList" class="grid"></div></div>
+<div class="panel" id="reviewsPanel">
+  <h2>Customer reviews</h2>
+  <p class="small">Add feedback customers have shared with you. New reviews stay hidden until you publish them.</p>
+  <form id="reviewForm">
+    <input id="reviewId" type="hidden">
+    <div class="row">
+      <div><label for="reviewCustomer">Customer name *</label><input id="reviewCustomer" maxlength="60" required placeholder="First name or display name"></div>
+      <div><label for="reviewRating">Rating *</label><select id="reviewRating" required><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option></select></div>
+    </div>
+    <label for="reviewText">Customer review *</label><textarea id="reviewText" maxlength="600" required placeholder="Enter the customer's genuine feedback..."></textarea>
+    <label style="display:flex;align-items:center;gap:9px;font-weight:400"><input id="reviewPublished" type="checkbox" style="width:auto"> Publish this review on the website</label>
+    <div class="row"><button type="submit" id="saveReviewBtn">Save review</button><button type="button" id="cancelReviewBtn" class="secondary hidden">Cancel edit</button></div>
+  </form>
+  <div id="reviewList" class="grid" style="margin-top:18px"></div>
+</div>
 </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -80,7 +95,7 @@ async function compressProductImage(file){
   return {blob:blob,type:'image/webp',name:safeFileName(file.name.replace(/\\.[^.]+$/,''))+'.webp'};
 }
 function escapeHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-async function showApp(){loginPanel.classList.add('hidden');appPanel.classList.remove('hidden');await loadCategories();await loadProducts();}
+async function showApp(){loginPanel.classList.add('hidden');appPanel.classList.remove('hidden');await loadCategories();await loadProducts();await loadReviews();}
 async function loadCategories(){
 var r=await client.from('categories').select('id,name').order('name');if(r.error)throw r.error;categories=r.data||[];
 $('productCategory').innerHTML='<option value="">Choose a category</option>'+categories.map(function(c){return '<option value="'+c.id+'">'+escapeHtml(c.name)+'</option>';}).join('');
@@ -103,6 +118,49 @@ var del=document.createElement('button');del.type='button';del.className='danger
 actions.appendChild(edit);actions.appendChild(del);card.appendChild(actions);list.appendChild(card);
 });
 }
+function resetReviewForm(){ $('reviewForm').reset();$('reviewId').value='';$('reviewRating').value='5';$('saveReviewBtn').textContent='Save review';$('cancelReviewBtn').classList.add('hidden'); }
+async function loadReviews(){
+ var r=await client.from('reviews').select('id,customer_name,rating,review_text,is_published,created_at').order('created_at',{ascending:false});
+ if(r.error)throw r.error;
+ var list=$('reviewList');list.innerHTML='';
+ if(!r.data||!r.data.length){list.innerHTML='<p class="small">No customer reviews added yet.</p>';return;}
+ r.data.forEach(function(review){
+   var card=document.createElement('article');card.className='product';
+   var name=document.createElement('h3');name.textContent=review.customer_name;card.appendChild(name);
+   var stars=document.createElement('p');stars.textContent='★'.repeat(Number(review.rating))+'☆'.repeat(5-Number(review.rating));stars.style.color='#c0933f';card.appendChild(stars);
+   var body=document.createElement('p');body.textContent=review.review_text;card.appendChild(body);
+   var status=document.createElement('p');status.className='small';status.textContent=review.is_published?'Published on website':'Hidden — not published';card.appendChild(status);
+   var actions=document.createElement('div');actions.className='actions';
+   var edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='Edit';edit.addEventListener('click',function(){
+     $('reviewId').value=review.id;$('reviewCustomer').value=review.customer_name;$('reviewRating').value=String(review.rating);$('reviewText').value=review.review_text;$('reviewPublished').checked=!!review.is_published;$('saveReviewBtn').textContent='Update review';$('cancelReviewBtn').classList.remove('hidden');$('reviewForm').scrollIntoView({behavior:'smooth',block:'center'});
+   });
+   var toggle=document.createElement('button');toggle.type='button';toggle.textContent=review.is_published?'Hide':'Publish';toggle.addEventListener('click',async function(){
+     toggle.disabled=true;var updated=await client.from('reviews').update({is_published:!review.is_published}).eq('id',review.id);
+     if(updated.error){message($('appMsg'),updated.error.message,'error');toggle.disabled=false;return;}
+     message($('appMsg'),review.is_published?'Review hidden from website.':'Review published on website.','ok');await loadReviews();
+   });
+   var del=document.createElement('button');del.type='button';del.className='danger';del.textContent='Delete';del.addEventListener('click',async function(){
+     if(!window.confirm('Delete this customer review permanently?'))return;
+     var removed=await client.from('reviews').delete().eq('id',review.id);if(removed.error){message($('appMsg'),removed.error.message,'error');return;}
+     message($('appMsg'),'Review deleted.','ok');await loadReviews();
+   });
+   actions.appendChild(edit);actions.appendChild(toggle);actions.appendChild(del);card.appendChild(actions);list.appendChild(card);
+ });
+}
+$('reviewForm').addEventListener('submit',async function(e){
+ e.preventDefault();clearMessage($('appMsg'));
+ var id=$('reviewId').value;
+ var payload={customer_name:$('reviewCustomer').value.trim(),rating:Number($('reviewRating').value),review_text:$('reviewText').value.trim(),is_published:$('reviewPublished').checked};
+ if(!payload.customer_name||!payload.review_text){message($('appMsg'),'Please enter the customer name and review.','error');return;}
+ $('saveReviewBtn').disabled=true;
+ try{
+   var saved=id?await client.from('reviews').update(payload).eq('id',id):await client.from('reviews').insert(payload);
+   if(saved.error)throw saved.error;
+   resetReviewForm();await loadReviews();message($('appMsg'),id?'Customer review updated.':'Customer review saved.','ok');
+ }catch(err){message($('appMsg'),err.message||'Could not save this review.','error');}
+ finally{$('saveReviewBtn').disabled=false;}
+});
+$('cancelReviewBtn').addEventListener('click',resetReviewForm);
 function resetForm(){ window.currentEditingProduct=null;$('productForm').reset();$('productStatus').value='false';$('productId').value='';$('formTitle').textContent='Add a product';$('saveProductBtn').textContent='Publish product';$('cancelEditBtn').classList.add('hidden');$('productImage').required=true;$('productImageBack').required=true;$('imageNote').textContent='Add both front and back pose photos.'; }
 function editProduct(p){window.currentEditingProduct=p;$('productId').value=p.id;$('productName').value=p.name;$('productDescription').value=p.description||'';$('productPrice').value=p.price==null?'':p.price;$('productStatus').value=p.sold_out?'true':'false';$('productCategory').value=p.category_id||'';$('productImage').value='';$('productImageBack').value='';$('productImage').required=false;$('productImageBack').required=false;$('imageNote').textContent='Choose a new front or back photo only if you want to replace it. Existing photos will be kept.';$('formTitle').textContent='Edit product';$('saveProductBtn').textContent='Save changes';$('cancelEditBtn').classList.remove('hidden');window.scrollTo({top:$('productForm').getBoundingClientRect().top+window.scrollY-20,behavior:'smooth'});}
 async function deleteProduct(p){if(!window.confirm('Delete "'+p.name+'"? This removes it from the website.'))return;var r=await client.from('products').delete().eq('id',p.id);if(r.error){message($('appMsg'),r.error.message,'error');return;}message($('appMsg'),'Product deleted.','ok');await loadProducts();}
@@ -137,7 +195,7 @@ window.currentEditingProduct=null;resetForm();await loadProducts();message($('ap
 finally{$('saveProductBtn').disabled=false;$('saveProductBtn').textContent=$('productId').value?'Save changes':'Publish product';}
 });
 $('cancelEditBtn').addEventListener('click',resetForm);
-$('refreshBtn').addEventListener('click',async function(){try{await loadCategories();await loadProducts();message($('appMsg'),'Product list refreshed.','ok');}catch(e){message($('appMsg'),e.message,'error');}});
+$('refreshBtn').addEventListener('click',async function(){try{await loadCategories();await loadProducts();await loadReviews();message($('appMsg'),'Product and review lists refreshed.','ok');}catch(e){message($('appMsg'),e.message,'error');}});
 client.auth.getSession().then(async function(r){if(r.data.session){try{await showApp();}catch(e){message($('loginMsg'),e.message,'error');}}});
 })();
 </script>
