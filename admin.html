@@ -75,7 +75,8 @@ button.danger{background:#8e263f}.row{display:flex;gap:12px;align-items:center;f
 <script>
 (function(){
 'use strict';
-if(!window.supabase||!window.supabase.createClient){var bootMsg=document.getElementById('loginMsg');if(bootMsg){bootMsg.textContent='Login service did not load. Please refresh the page or try another browser.';bootMsg.className='message error';}return;}\nvar client=window.supabase.createClient('https://jdsjraeqyodecefdfcnp.supabase.co','sb_publishable_tYfvsLqYXraellgGfsWeuA_23rzhXuM');
+if(!window.supabase||!window.supabase.createClient){var bootMsg=document.getElementById('loginMsg');if(bootMsg){bootMsg.textContent='Login service did not load. Please refresh the page or try another browser.';bootMsg.className='message error';}return;}
+var client=window.supabase.createClient('https://jdsjraeqyodecefdfcnp.supabase.co','sb_publishable_tYfvsLqYXraellgGfsWeuA_23rzhXuM');
 var $=function(id){return document.getElementById(id);};
 var loginPanel=$('loginPanel'),appPanel=$('appPanel'),categories=[];
 function message(el,text,type){el.textContent=text;el.className='message'+(type?' '+type:'');el.classList.remove('hidden');}
