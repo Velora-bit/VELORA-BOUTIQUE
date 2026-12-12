@@ -188,22 +188,9 @@ tbody td:first-child{font-weight:500;color:var(--rose)}tbody tr:nth-child(even){
   .reveal{opacity:1;transform:none}
 }
 
-/* HANGly — small circular, swipe-away fairy charm */
-.hangly-charm{position:fixed;top:108px;right:14px;z-index:9999;width:62px;height:62px;display:block;padding:0;border:2px solid rgba(255,255,255,.9);border-radius:50%;overflow:hidden;background:#f8e9e7;box-shadow:0 3px 12px rgba(72,20,48,.18);cursor:grab;touch-action:pan-y;transform-origin:50% -18px;animation:hangly-sway 4.8s ease-in-out infinite}
-.hangly-charm:before{content:"";position:absolute;left:50%;bottom:100%;height:24px;border-left:1px solid #bd9a54;transform:translateX(-50%)}
-.hangly-charm img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:50%}
-@keyframes hangly-sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
-.hangly-charm.is-hidden{display:none}
-@media(max-width:600px){.hangly-charm{top:104px;right:10px;width:54px;height:54px}}
-@media(prefers-reduced-motion:reduce){.hangly-charm{animation:none}}
-
 </style>
 </head>
 <body>
-
-<div class="hangly-charm" id="hanglyCharm" role="button" tabindex="0" aria-label="HANGly fairy charm. Swipe sideways to hide.">
-  <img src="images/hangly-fairy.webp.jpg?v=4" alt="A tiny pink flower fairy hanging charm" loading="eager" decoding="async">
-</div>
 
 <div class="bar">A little elegance, delivered across India ✦</div>
 <div class="site-header">
@@ -471,16 +458,6 @@ tbody td:first-child{font-weight:500;color:var(--rose)}tbody tr:nth-child(even){
   window.addEventListener('scroll',updateWhatsAppVisibility,{passive:true});
   window.addEventListener('resize',updateWhatsAppVisibility);
   updateWhatsAppVisibility();
-  var hangly=document.getElementById('hanglyCharm');
-  if(hangly){
-    var hanglyStartX=0,hanglyStartY=0;
-    hangly.addEventListener('pointerdown',function(e){hanglyStartX=e.clientX;hanglyStartY=e.clientY;});
-    hangly.addEventListener('pointerup',function(e){
-      var dx=e.clientX-hanglyStartX,dy=e.clientY-hanglyStartY;
-      if(Math.abs(dx)>32 && Math.abs(dx)>Math.abs(dy)){hangly.classList.add('is-hidden');}
-    });
-    hangly.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();hangly.classList.add('is-hidden');}});
-  }
   var revealItems=document.querySelectorAll('.reveal');
   if('IntersectionObserver' in window){var observer=new IntersectionObserver(function(entries){entries.forEach(function(entry){if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target);}});},{threshold:.12});revealItems.forEach(function(el){observer.observe(el);});}
   else{revealItems.forEach(function(el){el.classList.add('is-visible');});}
