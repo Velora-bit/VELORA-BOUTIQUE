@@ -68,6 +68,8 @@ h2{font-family:var(--serif);font-weight:500;font-size:clamp(36px,5vw,56px);line-
 .ph img~span{display:none}
 .ph img{cursor:zoom-in}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sold-badge{display:inline-block;margin-top:8px;padding:5px 13px;background:#5a1237;color:#fff;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.item.is-sold-out .enq{color:var(--muted);pointer-events:none;text-decoration:none}
 .pair figure{margin:0;min-width:0}
 .pair figcaption{font-size:12px;color:var(--muted);margin-top:6px;letter-spacing:.12em;text-transform:uppercase}
 .enq{display:inline-block;margin-top:11px;font-size:14px;color:var(--rose);text-underline-offset:4px}
@@ -260,7 +262,7 @@ tbody td:first-child{font-weight:500;color:var(--rose)}tbody tr:nth-child(even){
         <li><h3>Choose</h3><p>Browse our collections and Instagram, then pick the pieces you love.</p></li>
         <li><h3>Message us</h3><p>Send us the product, size and any customisation on WhatsApp.</p></li>
         <li><h3>Pay in advance</h3><p>Complete your payment using the options below and share the screenshot.</p></li>
-        <li><h3>Receive</h3><p>We confirm your order, pack it with care and ship it to your address.</p></li>
+        <li><h3>Stitch &amp; dispatch</h3><p>Once payment is confirmed, we begin stitching your selected design, then carefully pack and dispatch it.</p></li>
       </ol>
     </div>
   </section>
@@ -279,6 +281,35 @@ tbody td:first-child{font-weight:500;color:var(--rose)}tbody tr:nth-child(even){
           <li>Orders are packed carefully to keep each piece in perfect condition.</li><li>Tracking details are shared on WhatsApp once your order is dispatched.</li><li>Delivery time depends on your location and is confirmed when you order.</li><li>Please share your full address and pin code when you place your order.</li>
         </ul></div>
       </div>
+    </div>
+  </section>
+
+  <section class="band-blush" id="policies">
+    <div class="wrap reveal">
+      <div class="section-kicker">Please read before ordering</div>
+      <h2>Made-to-order, exchange &amp; cancellation policy</h2>
+      <p class="lead">Every Velora order is prepared especially for the customer.</p>
+      <div class="cols">
+        <div>
+          <h3 style="color:var(--wine)">Made-to-order &amp; payment</h3>
+          <ul>
+            <li>Products are stitched after the customer selects a design, confirms the order and completes payment.</li>
+            <li>Stitching starts only after payment is received and confirmed.</li>
+            <li>Please confirm your size and measurements carefully before stitching begins.</li>
+            <li>Once stitching has started, cancellation or design/size changes may not be accepted.</li>
+          </ul>
+        </div>
+        <div>
+          <h3 style="color:var(--wine)">Exchange &amp; damaged orders</h3>
+          <ul>
+            <li>Exchange is accepted only if the product delivered is damaged or incorrect.</li>
+            <li>Contact us within 48 hours of delivery and share clear photos or videos of the issue.</li>
+            <li>Wrong size or measurements selected/confirmed by the customer, and change-of-mind requests, are not eligible for exchange.</li>
+            <li>Each request will be reviewed by our team, and we will confirm the next steps.</li>
+          </ul>
+        </div>
+      </div>
+      <p style="margin-top:20px;color:var(--muted)">For help with an order, contact us on WhatsApp at <a href="https://wa.me/918072600263" target="_blank" rel="noopener">+91 80726 00263</a>.</p>
     </div>
   </section>
 
@@ -367,9 +398,10 @@ tbody td:first-child{font-weight:500;color:var(--rose)}tbody tr:nth-child(even){
       });
       article.appendChild(pair);
       var h=document.createElement('h3');h.textContent=p.name;article.appendChild(h);
+      if(p.sold_out){article.classList.add('is-sold-out');var sold=document.createElement('span');sold.className='sold-badge';sold.textContent='Sold Out';article.appendChild(sold);}
       var desc=document.createElement('p');desc.textContent=p.description||'Contact us for details.';article.appendChild(desc);
       if(p.price!==null&&p.price!==undefined&&p.price!==''){var price=document.createElement('p');price.style.fontWeight='600';price.textContent='₹'+Number(p.price).toLocaleString('en-IN');article.appendChild(price);}
-      var link=document.createElement('a');link.className='enq';link.href=wa(p.name);link.target='_blank';link.rel='noopener';link.textContent='Enquire on WhatsApp ↗';article.appendChild(link);
+      var link=document.createElement('a');link.className='enq';if(p.sold_out){link.removeAttribute('href');link.textContent='Currently sold out';}else{link.href=wa(p.name);link.target='_blank';link.rel='noopener';link.textContent='Enquire on WhatsApp ↗';}article.appendChild(link);
       pgrid.appendChild(article);
     });
   }
@@ -380,10 +412,10 @@ tbody td:first-child{font-weight:500;color:var(--rose)}tbody tr:nth-child(even){
   }
   document.getElementById('back').addEventListener('click',function(){view.hidden=true;cats.hidden=false;sec.scrollIntoView({behavior:'smooth',block:'start'});});
   function loadProducts(){
-    db.from('products').select('id,name,description,price,image_url,image_urls,category_id,categories(name)').order('created_at',{ascending:false})
+    db.from('products').select('id,name,description,price,image_url,image_urls,sold_out,category_id,categories(name)').order('created_at',{ascending:false})
     .then(function(result){
       if(result.error)throw result.error;
-      var remote=(result.data||[]).map(function(p){return {id:p.id,name:p.name,description:p.description,price:p.price,image_url:p.image_url,image_urls:p.image_urls||[],category:(p.categories&&p.categories.name)||'Other'};});
+      var remote=(result.data||[]).map(function(p){return {id:p.id,name:p.name,description:p.description,price:p.price,image_url:p.image_url,image_urls:p.image_urls||[],sold_out:!!p.sold_out,category:(p.categories&&p.categories.name)||'Other'};});
       var used=remote.map(function(p){return p.name.toLowerCase()+'|'+p.category.toLowerCase();});
       products=remote.concat(legacy.filter(function(p){return used.indexOf(p.name.toLowerCase()+'|'+p.category.toLowerCase())<0;}));
       renderProducts();
