@@ -207,7 +207,7 @@ tbody td:first-child{font-weight:500;color:var(--rose)}tbody tr:nth-child(even){
       <a class="mark" href="#top" aria-label="Velora Boutique home">VELORA</a>
       <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="mainNav">Menu</button>
       <nav id="mainNav" aria-label="Main navigation">
-        <a href="#collections">Collections</a><a href="#size-chart">Size chart</a><a href="#order">How to order</a><a href="#payments">Payments and delivery</a><a href="#policies">Policy</a><a href="#reviews">Reviews</a><a href="#contact">Contact</a>
+        <a href="#collections">Collections</a><a href="#size-chart">Size chart</a><a href="#order">How to order</a><a href="#payments">Payments and delivery</a><a href="#policies">Policy</a><a href="#reviews" id="reviewsNavLink" hidden>Reviews</a><a href="#contact">Contact</a>
       </nav>
     </header>
   </div>
@@ -261,7 +261,7 @@ tbody td:first-child{font-weight:500;color:var(--rose)}tbody tr:nth-child(even){
   </section>
 
   <section id="reviews" class="customer-reviews" hidden>
-    <div class="wrap reveal">
+    <div class="wrap">
       <div class="section-kicker">Kind words from our customers</div>
       <h2>Love Notes</h2>
       <p class="lead">A little love shared by the women who chose Velora.</p>
@@ -427,12 +427,12 @@ tbody td:first-child{font-weight:500;color:var(--rose)}tbody tr:nth-child(even){
   }
   document.getElementById('back').addEventListener('click',function(){view.hidden=true;cats.hidden=false;sec.scrollIntoView({behavior:'smooth',block:'start'});});
   function loadReviews(){
-    var section=document.getElementById('reviews'),grid=document.getElementById('reviewGrid');
+    var section=document.getElementById('reviews'),grid=document.getElementById('reviewGrid'),navLink=document.getElementById('reviewsNavLink');
     db.from('reviews').select('id,customer_name,rating,review_text').eq('is_published',true).order('created_at',{ascending:false}).limit(6)
       .then(function(result){
         if(result.error)throw result.error;
         var rows=result.data||[];
-        if(!rows.length){section.hidden=true;return;}
+        if(!rows.length){section.hidden=true;if(navLink)navLink.hidden=true;return;}
         grid.innerHTML='';
         rows.forEach(function(r){
           var card=document.createElement('article');card.className='review-card';
@@ -441,8 +441,8 @@ tbody td:first-child{font-weight:500;color:var(--rose)}tbody tr:nth-child(even){
           var name=document.createElement('strong');name.textContent='— '+r.customer_name;card.appendChild(name);
           grid.appendChild(card);
         });
-        section.hidden=false;
-      }).catch(function(err){console.warn('Velora reviews could not be loaded:',err);section.hidden=true;});
+        section.hidden=false;if(navLink)navLink.hidden=false;
+      }).catch(function(err){console.warn('Velora reviews could not be loaded:',err);section.hidden=true;if(navLink)navLink.hidden=true;});
   }
   function loadProducts(){
     db.from('products').select('id,name,description,price,image_url,image_urls,sold_out,category_id,categories(name)').order('created_at',{ascending:false})
